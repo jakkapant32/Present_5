@@ -268,7 +268,7 @@ h2, h3 { font-weight: 500; letter-spacing: -0.02em; }
   color: white;
   background:
     linear-gradient(90deg, rgba(4, 16, 40, .62) 0%, rgba(4, 16, 40, .22) 42%, rgba(4, 16, 40, 0) 68%),
-    url("assets/hero-bg.jpg?v=5") center / cover no-repeat;
+    url("assets/hero-bg.jpg?v=6") center / cover no-repeat;
   box-shadow: none;
 }
 .hero-art, .hero-side { display: none; }
@@ -333,21 +333,34 @@ h2, h3 { font-weight: 500; letter-spacing: -0.02em; }
   -webkit-text-stroke: 1px rgba(255,255,255,.28);
 }
 .logos { position: relative; display: flex; gap: 18px; margin-bottom: 18px; width: max-content; }
-.light-ring {
+.infinity {
   position: absolute;
-  inset: -12px;
+  left: -8%;
+  top: -22%;
+  width: 116%;
+  height: 144%;
   z-index: 2;
-  border-radius: 50%;
   pointer-events: none;
-  background: conic-gradient(from 0deg, transparent 0 74%, rgba(90, 190, 255, 0) 82%, rgba(140, 220, 255, .95) 90%, #fff 94%, rgba(90, 190, 255, .35) 97%, transparent 100%);
-  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
-  mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
-  filter: drop-shadow(0 0 6px rgba(120, 210, 255, .95));
-  animation: light-run 4.8s linear infinite;
+  overflow: visible;
 }
-@keyframes light-run { to { transform: rotate(360deg); } }
+.infinity path {
+  fill: none;
+  stroke: #d7f1ff;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 14 86;
+  filter: drop-shadow(0 0 5px rgba(130, 210, 255, .95));
+  animation: infinity-go 5.5s linear infinite;
+}
+.infinity .back {
+  stroke: #7ecbff;
+  stroke-dasharray: 10 90;
+  animation-name: infinity-back;
+}
+@keyframes infinity-go { to { stroke-dashoffset: -100; } }
+@keyframes infinity-back { to { stroke-dashoffset: 100; } }
 @media (prefers-reduced-motion: reduce) {
-  .light-ring, body.moving .slide.active, .menu-panel, .viewer { animation: none; }
+  .infinity path, body.moving .slide.active, .menu-panel, .viewer { animation: none; }
   button:hover, .btn:hover, a.btn:hover, button:active, .btn:active, a.btn:active { transform: none; }
 }
 .rank { border-radius: 10px; padding: 0 6px; transition: background .2s ease; }
@@ -476,6 +489,7 @@ h2, h3 { font-weight: 500; letter-spacing: -0.02em; }
 .viewer-status:empty { display: none; }
 .viewer-stage {
   flex: 1;
+  min-height: 0;
   overflow: auto;
   display: flex;
   flex-direction: column;
@@ -491,15 +505,40 @@ h2, h3 { font-weight: 500; letter-spacing: -0.02em; }
 }
 body.viewer-open { overflow: hidden; }
 
-@media (max-width: 900px) {
-  h1 { font-size: 34px; }
-  .stats, .cards, .duties, .steps, .role-grid, .groups, .split, .filters, .bar-row, .mini-grid {
-    grid-template-columns: 1fr;
+@media (max-width: 1100px) {
+  .stats, .stats.slim { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hero h1 { font-size: clamp(28px, 4.4vw, 46px); max-width: 100%; }
+  .rank { grid-template-columns: minmax(120px, 34vw) minmax(0, 1fr) 32px; gap: 8px; }
+  .rank span { font-size: 13px; overflow: hidden; text-overflow: ellipsis; }
+  .donut { grid-template-columns: 1fr; justify-items: center; }
+  .bar-row { grid-template-columns: minmax(0, 1fr); }
+  .score-head { flex-direction: column; align-items: flex-start; }
+  .chart { overflow-x: auto; }
+}
+@media (max-width: 760px) {
+  .top { padding: 10px 12px; gap: 8px; }
+  .brand { gap: 8px; min-width: 0; }
+  .brand img { width: 40px; height: 40px; }
+  .brand strong { font-size: 14px; }
+  .eyebrow { display: none; }
+  .top-actions button, #presentBtn, #menuBtn { padding: 8px 12px; }
+  .cover.active, .hero { height: auto; min-height: 100vh; overflow: visible; }
+  .hero { padding: 92px 16px 24px; }
+  .hero h1 { font-size: 28px; }
+  .hero .lead { font-size: 16px; }
+  .logos img { width: 96px; height: 96px; }
+  .stats, .stats.slim, .steps, .role-grid, .cards, .duties { grid-template-columns: 1fr; }
+  .slide { padding: 92px 16px 28px; }
+  #s1.active, #s4.active, #s6.active, #s7.active {
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+    display: block;
+    padding: 92px 16px 28px;
   }
-  .hero { padding: 140px 20px 36px; }
-  .hero-side { display: none; }
-  .chart > div { grid-template-columns: 1fr; }
-  .logos img { width: 120px; height: 120px; }
-  .top, .chapters, main { padding-left: 16px; padding-right: 16px; }
-  .when { display: none; }
+  #s4 .steps p, #s6 .steps p, #s7 .role-grid p, #s7 .role-grid h3 { font-size: 18px; }
+  .infinity { left: -4%; width: 108%; }
+  .viewer-bar { padding: 10px; }
+  .scales { margin-left: 0; width: 100%; flex-wrap: wrap; }
+  .menu-panel { right: 12px; width: min(220px, calc(100vw - 24px)); }
 }

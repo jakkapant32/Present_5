@@ -207,14 +207,30 @@ function closeViewer() {
   viewerStage.innerHTML = "";
 }
 
+function readAnchor() {
+  const stageTop = viewerStage.getBoundingClientRect().top;
+  const canvases = [...viewerStage.querySelectorAll("canvas")];
+  for (let index = 0; index < canvases.length; index += 1) {
+    const rect = canvases[index].getBoundingClientRect();
+    if (rect.bottom > stageTop + 12) {
+      return { page: index, ratio: rect.height ? (stageTop - rect.top) / rect.height : 0 };
+    }
+  }
+  return { page: 0, ratio: 0 };
+}
+
+function applyAnchor(anchor) {
+  const canvas = viewerStage.querySelectorAll("canvas")[anchor.page];
+  if (!canvas) return;
+  const stageTop = viewerStage.getBoundingClientRect().top;
+  const rect = canvas.getBoundingClientRect();
+  viewerStage.scrollTop += rect.top - stageTop + anchor.ratio * rect.height;
+}
+
 async function renderPdfPage(keepPlace) {
   if (!pdfDoc) return;
   const token = ++renderToken;
-  const place = keepPlace && viewerStage.scrollHeight
-    ? viewerStage.scrollTop / viewerStage.scrollHeight
-    : 0;
-  viewerStage.innerHTML = "";
-  viewerPage.textContent = `ทั้งหมด ${pdfDoc.numPages} หน้า`;
+  const anchor = keepPlace ? readAnchor() : null;
   const sample = await pdfDoc.getPage(1);
   if (token !== renderToken) return;
   let scale = scaleMode;
@@ -223,6 +239,7 @@ async function renderPdfPage(keepPlace) {
     scale = Math.max(0.5, (viewerStage.clientWidth - 48) / base.width);
   }
   const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
+  const fresh = document.createDocumentFragment();
   for (let number = 1; number <= pdfDoc.numPages; number += 1) {
     if (token !== renderToken) return;
     viewerStatus.textContent = `กำลังดึงหน้า ${number} จาก ${pdfDoc.numPages}`;
@@ -235,12 +252,19 @@ async function renderPdfPage(keepPlace) {
     canvas.style.height = `${viewport.height}px`;
     const context = canvas.getContext("2d");
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
-    viewerStage.appendChild(canvas);
+    fresh.appendChild(canvas);
     await page.render({ canvasContext: context, viewport }).promise;
   }
   if (token !== renderToken) return;
+  viewerStage.replaceChildren(fresh);
+  viewerPage.textContent = `ทั้งหมด ${pdfDoc.numPages} หน้า`;
   viewerStatus.textContent = "";
-  viewerStage.scrollTop = place * viewerStage.scrollHeight;
+  if (!anchor) {
+    viewerStage.scrollTop = 0;
+    return;
+  }
+  applyAnchor(anchor);
+  requestAnimationFrame(() => applyAnchor(anchor));
 }
 
 async function openPdf(url, title) {
