@@ -122,7 +122,7 @@ let index = 0;
 const bar = document.getElementById("presentBar");
 const label = document.getElementById("presentLabel");
 
-function showPage(id) {
+function showPage(id, immediate) {
   const slide = document.getElementById(id);
   if (!slide) return;
   slides.forEach((item) => item.classList.toggle("active", item === slide));
@@ -136,6 +136,7 @@ function showPage(id) {
   label.textContent = `${index + 1} / ${slides.length} · ${title ? title.textContent.replace(/\s+/g, " ") : ""}`;
   if (location.hash !== `#${id}`) history.replaceState(null, "", `#${id}`);
   window.scrollTo(0, 0);
+  if (!immediate) document.body.classList.add("moving");
 }
 
 function showSlide(next) {
@@ -186,7 +187,7 @@ menuLinks.forEach((link) => link.addEventListener("click", (event) => {
   setMenu(false);
 }));
 const savedPage = location.hash.slice(1);
-showPage(document.getElementById(savedPage) ? savedPage : "cover");
+showPage(document.getElementById(savedPage) ? savedPage : "cover", true);
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = "assets/pdfjs/pdf.worker.min.js";
 
