@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=19">
 </head>
 <body>
 <header class="top">
@@ -15,26 +15,27 @@
     <img src="assets/ovec.jpg" alt="">
     <img src="assets/invention.jpg" alt="">
     <div>
-      <p class="eyebrow">สำนักงานอาชีวศึกษาจังหวัดขอนแก่น · ปีการศึกษา 2569</p>
+      <p class="eyebrow">ประจำปีการศึกษา 2569 · ระดับกลุ่มจังหวัด จังหวัดขอนแก่น</p>
       <strong>การประกวดสิ่งประดิษฐ์ของคนรุ่นใหม่</strong>
     </div>
   </div>
   <div class="top-actions">
-    <span class="when">3–4 ธันวาคม 2569</span>
+    <div class="menu">
+      <button type="button" id="menuBtn" aria-expanded="false" aria-controls="menuPanel">หน้าแรก</button>
+      <div class="menu-panel" id="menuPanel" hidden>
+        <a href="#cover">หน้าแรก</a>
+        <a href="#s1">1 คำสั่ง</a>
+        <a href="#s2">2 กติกา</a>
+        <a href="#s3">3 เอกสาร</a>
+        <a href="#s4">4 ตรวจเอกสาร</a>
+        <a href="#s5">5 ลงทะเบียน</a>
+        <a href="#s6">6 ลงคะแนน</a>
+        <a href="#s7">7 ระบบ</a>
+      </div>
+    </div>
     <button id="presentBtn" type="button">เริ่มนำเสนอ</button>
   </div>
 </header>
-
-<nav class="chapters" aria-label="หัวข้อนำเสนอ">
-  <a href="#cover">เปิด</a>
-  <a href="#s1">1 คำสั่ง</a>
-  <a href="#s2">2 กติกา</a>
-  <a href="#s3">3 เอกสาร</a>
-  <a href="#s4">4 ตรวจเอกสาร</a>
-  <a href="#s5">5 ลงทะเบียน</a>
-  <a href="#s6">6 ลงคะแนน</a>
-  <a href="#s7">7 ระบบ</a>
-</nav>
 
 <main>
   <section class="slide cover" id="cover">
@@ -46,17 +47,23 @@
         <span class="year">2569</span>
       </div>
       <div class="logos">
+        <div class="light-ring" aria-hidden="true"></div>
         <img src="assets/ovec.jpg" alt="">
         <img src="assets/invention.jpg" alt="">
       </div>
-      <p class="kicker">ชี้แจงตัวแทนกรรมการ · 12 วิทยาลัย</p>
-      <h1>สิ่งประดิษฐ์ของคนรุ่นใหม่<br>ระดับกลุ่มจังหวัด จังหวัดขอนแก่น</h1>
-      <p class="lead">3–4 ธันวาคม 2569 · โดมอเนกประสงค์ วิทยาลัยอาชีวศึกษาขอนแก่น</p>
+      <p class="kicker">เอกสารประกอบการประชุม</p>
+      <h1>การประกวดสิ่งประดิษฐ์ของคนรุ่นใหม่<br>ประจำปีการศึกษา 2569<br>ระดับกลุ่มจังหวัด จังหวัดขอนแก่น</h1>
+      <p class="lead">วันที่ 3 ธันวาคม 2569 ณ วิทยาลัยอาชีวศึกษาขอนแก่น</p>
+      <div class="hero-side" aria-hidden="true">
+        <span class="orb o1"></span>
+        <span class="orb o2"></span>
+        <span class="orb o3"></span>
+      </div>
       <div class="stats">
         <article><b>12</b><span>วิทยาลัย</span></article>
+        <article><b>82</b><span>คน คณะกรรมการตัดสิน</span></article>
         <article><b>7</b><span>ประเภท</span></article>
         <article><b>110</b><span>ผลงาน</span></article>
-        <article><b>109</b><span>เอกสารครบ</span></article>
       </div>
     </div>
   </section>
@@ -77,7 +84,8 @@
       <article><b>7</b><span>ชุดกรรมการตัดสิน</span></article>
       <article><b>17</b><span>ชุดคณะกรรมการในคำสั่ง</span></article>
     </div>
-    <div class="mini-grid" id="collegeGrid"></div>
+    <p class="note">จำนวนผลงานที่ยื่น แยกตามวิทยาลัย</p>
+    <div class="chart" id="collegeChart"></div>
   </section>
 
   <section class="slide" id="s2">
@@ -98,12 +106,6 @@
       <button type="button" class="btn pdf" data-pdf="pdf/type6.pdf" data-title="ข้อกำหนดประเภทที่ 6">ประเภท 6</button>
       <button type="button" class="btn pdf" data-pdf="pdf/type7.pdf" data-title="ข้อกำหนดประเภทที่ 7">ประเภท 7</button>
       <a class="btn link" href="https://drive.google.com/drive/folders/1G5NaqAgX-kEg5P3BUoxkCYZyDEguc4BO?usp=sharing" target="_blank" rel="noopener">โฟลเดอร์ข้อกำหนด</a>
-    </div>
-    <div class="pills">
-      <span>ลงทะเบียนออนไลน์ก่อนอย่างน้อย 3 วัน</span>
-      <span>ต้องเป็นผลงานที่ทำเอง</span>
-      <span>ลอกเลียนหรือส่งซ้ำหลายประเภท ตัดสิทธิ์</span>
-      <span>คะแนนเท่ากัน ดูด้านคุณค่าจากมากไปน้อย</span>
     </div>
     <div class="score-layout">
       <div class="type-tabs" id="typeTabs" role="tablist"></div>
@@ -129,20 +131,7 @@
       <article class="warn"><b>1</b><span>ยังไม่ครบ</span></article>
     </div>
     <div class="split">
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>ประเภท</th><th>ชิ้น</th><th>ครบ</th></tr></thead>
-          <tbody>
-            <tr><td>1 เกษตรหรืออุตสาหกรรม</td><td>20</td><td>19</td></tr>
-            <tr><td>2 AI สมองกลฝังตัว</td><td>15</td><td>15</td></tr>
-            <tr><td>3 พลังงานสิ่งแวดล้อม</td><td>13</td><td>13</td></tr>
-            <tr><td>4 อาหาร</td><td>13</td><td>13</td></tr>
-            <tr><td>5 สุขภาพ</td><td>9</td><td>9</td></tr>
-            <tr><td>6 ผลิตภัณฑ์เชิงพาณิชย์</td><td>35</td><td>35</td></tr>
-            <tr><td>7 หุ่นยนต์ประชาสัมพันธ์</td><td>5</td><td>5</td></tr>
-          </tbody>
-        </table>
-      </div>
+      <div class="chart" id="typeChart"></div>
       <div class="panel alert">
         <h3>ตัวอย่างที่ยังไม่ครบ</h3>
         <p class="miss-name">เครื่องให้อาหารสัตว์ออนไลน์</p>
@@ -190,15 +179,7 @@
       <span>ภาคผนวก</span>
       <span>ลงชื่อ</span>
     </div>
-    <div class="stats slim">
-      <article><b>20</b><span>ประเภท 1</span></article>
-      <article><b>15</b><span>ประเภท 2</span></article>
-      <article><b>13</b><span>ประเภท 3</span></article>
-      <article><b>13</b><span>ประเภท 4</span></article>
-      <article><b>9</b><span>ประเภท 5</span></article>
-      <article><b>35</b><span>ประเภท 6</span></article>
-      <article><b>5</b><span>ประเภท 7</span></article>
-    </div>
+    <div class="chart" id="registerChart"></div>
   </section>
 
   <section class="slide" id="s6">
@@ -267,8 +248,6 @@
       <button type="button" data-scale="2">200%</button>
       <button type="button" data-scale="fit">พอดีจอ</button>
     </div>
-    <button type="button" id="pagePrev">หน้าก่อน</button>
-    <button type="button" id="pageNext">หน้าถัดไป</button>
     <button type="button" id="viewerClose">ปิด</button>
   </div>
   <p class="viewer-status" id="viewerStatus"></p>

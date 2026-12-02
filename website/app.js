@@ -1,5 +1,5 @@
 const slides = [...document.querySelectorAll(".slide")];
-const chapters = [...document.querySelectorAll(".chapters a")];
+const menuLinks = [...document.querySelectorAll("#menuPanel a")];
 
 function renderScores(id) {
   const type = SCORE_TYPES.find((item) => item.id === id);
@@ -10,8 +10,7 @@ function renderScores(id) {
   document.getElementById("scorePanel").innerHTML = `
     <div class="score-head">
       <div>
-        <h3>ประเภทที่ ${type.id} ${type.full}</h3>
-        <p>${type.def}</p>
+        <h3>ประเภทที่ ${type.id} ${type.short}</h3>
       </div>
       <span class="source">${type.file} · รวม 100 คะแนน</span>
     </div>
@@ -51,32 +50,103 @@ const COLLEGES = [
   ["วิทยาลัยเทคโนโลยีเกษตรอุตสาหกรรมชั้นสูงขอนแก่น", "4", ""],
   ["วิทยาลัยอาชีวศึกษาขอนแก่น", "19", "เจ้าภาพ"]
 ];
-document.getElementById("collegeGrid").innerHTML = COLLEGES.map(([name, count, role]) => `
-  <article><b>${count}</b><span>${name}</span>${role ? `<em>${role}</em>` : ""}</article>`).join("");
+const TYPES = [
+  ["เกษตร", 20],
+  ["AI", 15],
+  ["พลังงาน", 13],
+  ["อาหาร", 13],
+  ["สุขภาพ", 9],
+  ["พาณิชย์", 35],
+  ["หุ่นยนต์", 5]
+];
+const COLORS = ["#12315c", "#1d4e89", "#2a6fbb", "#4c8ed6", "#0f766e", "#14b8a6", "#94a3b8"];
+
+function rankChart(target, rows) {
+  const max = Math.max(...rows.map((row) => row[1]), 1);
+  const bars = rows.map(([label, value]) => `
+    <div class="rank">
+      <span>${label}</span>
+      <div class="rank-track"><i style="width:${(value / max) * 100}%"></i></div>
+      <b>${value}</b>
+    </div>`).join("");
+  document.getElementById(target).innerHTML = `<div class="ranks">${bars}</div>`;
+}
+
+function columnChart(target, rows) {
+  const max = Math.max(...rows.map((row) => row[1]), 1);
+  const width = 920;
+  const height = 320;
+  const slot = width / rows.length;
+  const bars = rows.map(([label, value], index) => {
+    const barHeight = (value / max) * 220;
+    const x = index * slot + slot * 0.22;
+    const y = 250 - barHeight;
+    return `<g>
+      <rect x="${x}" y="${y}" width="${slot * 0.56}" height="${barHeight}" rx="8" fill="${COLORS[index % COLORS.length]}"/>
+      <text x="${x + slot * 0.28}" y="${y - 8}" text-anchor="middle" class="cv">${value}</text>
+      <text x="${x + slot * 0.28}" y="286" text-anchor="middle" class="cl">${label}</text>
+    </g>`;
+  }).join("");
+  document.getElementById(target).innerHTML = `<svg viewBox="0 0 ${width} ${height}" role="img">${bars}<line x1="0" y1="250" x2="${width}" y2="250" class="axis"/></svg>`;
+}
+
+function donutChart(target, rows) {
+  const total = rows.reduce((sum, row) => sum + row[1], 0);
+  const radius = 68;
+  const length = 2 * Math.PI * radius;
+  let cursor = 0;
+  const segments = rows.map(([label, value], index) => {
+    const piece = (value / total) * length;
+    const circle = `<circle cx="90" cy="90" r="${radius}" fill="none" stroke="${COLORS[index]}" stroke-width="24" stroke-dasharray="${piece} ${length - piece}" stroke-dashoffset="${-cursor}" transform="rotate(-90 90 90)"/>`;
+    cursor += piece;
+    return circle;
+  }).join("");
+  const legend = rows.map(([label, value], index) => `
+    <li><i style="background:${COLORS[index]}"></i><span>${label}</span><b>${value}</b><em>${Math.round((value / total) * 100)}%</em></li>`).join("");
+  document.getElementById(target).innerHTML = `
+    <div class="donut">
+      <svg viewBox="0 0 180 180">${segments}
+        <text x="90" y="86" text-anchor="middle" class="dt">${total}</text>
+        <text x="90" y="108" text-anchor="middle" class="ds">ผลงาน</text>
+      </svg>
+      <ul>${legend}</ul>
+    </div>`;
+}
+
+rankChart("collegeChart", COLLEGES.map(([name, count]) => [name.replace("วิทยาลัย", "").trim(), Number(count)]).sort((a, b) => b[1] - a[1]));
+donutChart("typeChart", TYPES);
+columnChart("registerChart", TYPES.map(([name], index) => [`ประเภท ${index + 1}`, TYPES[index][1]]));
 
 let presenting = false;
 let index = 0;
 const bar = document.getElementById("presentBar");
 const label = document.getElementById("presentLabel");
 
-function showSlide(next) {
-  index = (next + slides.length) % slides.length;
-  slides.forEach((slide, i) => slide.classList.toggle("show", i === index));
-  const title = slides[index].querySelector("h1, h2");
+function showPage(id) {
+  const slide = document.getElementById(id);
+  if (!slide) return;
+  slides.forEach((item) => item.classList.toggle("active", item === slide));
+  index = slides.indexOf(slide);
+  menuLinks.forEach((link) => {
+    const on = link.getAttribute("href") === `#${id}`;
+    link.classList.toggle("active", on);
+    if (on) menuBtn.textContent = link.textContent;
+  });
+  const title = slide.querySelector("h1, h2");
   label.textContent = `${index + 1} / ${slides.length} · ${title ? title.textContent.replace(/\s+/g, " ") : ""}`;
-  slides[index].scrollIntoView({ block: "start" });
+  if (location.hash !== `#${id}`) history.replaceState(null, "", `#${id}`);
+  window.scrollTo(0, 0);
+}
+
+function showSlide(next) {
+  showPage(slides[(next + slides.length) % slides.length].id);
 }
 
 function setPresenting(on) {
   presenting = on;
   document.body.classList.toggle("presenting", on);
   bar.hidden = !on;
-  if (on) {
-    const current = slides.findIndex((slide) => slide.getBoundingClientRect().top >= -40);
-    showSlide(current < 0 ? 0 : current);
-  } else {
-    slides.forEach((slide) => slide.classList.remove("show"));
-  }
+  showPage(slides[index].id);
 }
 
 document.getElementById("presentBtn").addEventListener("click", () => setPresenting(true));
@@ -97,12 +167,26 @@ document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") setPresenting(false);
 });
 
-const observer = new IntersectionObserver((entries) => {
-  const visible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-  if (!visible) return;
-  chapters.forEach((link) => link.classList.toggle("active", link.getAttribute("href") === `#${visible.target.id}`));
-}, { rootMargin: "-20% 0px -60% 0px", threshold: [0.2, 0.5] });
-slides.forEach((slide) => observer.observe(slide));
+const menuBtn = document.getElementById("menuBtn");
+const menuPanel = document.getElementById("menuPanel");
+function setMenu(open) {
+  menuPanel.hidden = !open;
+  menuBtn.setAttribute("aria-expanded", String(open));
+}
+document.querySelector(".brand").addEventListener("click", () => showPage("cover"));
+menuBtn.addEventListener("click", () => setMenu(menuPanel.hidden));
+menuLinks.forEach((link) => link.addEventListener("click", () => setMenu(false)));
+document.addEventListener("click", (event) => {
+  if (!event.target.closest(".menu")) setMenu(false);
+});
+
+menuLinks.forEach((link) => link.addEventListener("click", (event) => {
+  event.preventDefault();
+  showPage(link.getAttribute("href").slice(1));
+  setMenu(false);
+}));
+const savedPage = location.hash.slice(1);
+showPage(document.getElementById(savedPage) ? savedPage : "cover");
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = "assets/pdfjs/pdf.worker.min.js";
 
@@ -111,7 +195,6 @@ const viewerStage = document.getElementById("viewerStage");
 const viewerStatus = document.getElementById("viewerStatus");
 const viewerPage = document.getElementById("viewerPage");
 let pdfDoc = null;
-let pageNum = 1;
 let scaleMode = 1;
 let renderToken = 0;
 
@@ -123,42 +206,51 @@ function closeViewer() {
   viewerStage.innerHTML = "";
 }
 
-async function renderPdfPage() {
+async function renderPdfPage(keepPlace) {
   if (!pdfDoc) return;
   const token = ++renderToken;
-  viewerStatus.textContent = "กำลังจัดหน้า…";
-  const page = await pdfDoc.getPage(pageNum);
+  const place = keepPlace && viewerStage.scrollHeight
+    ? viewerStage.scrollTop / viewerStage.scrollHeight
+    : 0;
+  viewerStage.innerHTML = "";
+  viewerPage.textContent = `ทั้งหมด ${pdfDoc.numPages} หน้า`;
+  const sample = await pdfDoc.getPage(1);
   if (token !== renderToken) return;
   let scale = scaleMode;
   if (scaleMode === "fit") {
-    const base = page.getViewport({ scale: 1 });
-    scale = Math.max(0.45, (viewerStage.clientWidth - 64) / base.width);
+    const base = sample.getViewport({ scale: 1 });
+    scale = Math.max(0.5, (viewerStage.clientWidth - 48) / base.width);
   }
-  const viewport = page.getViewport({ scale });
-  const canvas = document.createElement("canvas");
-  const ratio = Math.min(window.devicePixelRatio || 1, 2);
-  canvas.width = Math.floor(viewport.width * ratio);
-  canvas.height = Math.floor(viewport.height * ratio);
-  canvas.style.width = `${viewport.width}px`;
-  canvas.style.height = `${viewport.height}px`;
-  const context = canvas.getContext("2d");
-  context.setTransform(ratio, 0, 0, ratio, 0, 0);
-  await page.render({ canvasContext: context, viewport }).promise;
+  const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
+  for (let number = 1; number <= pdfDoc.numPages; number += 1) {
+    if (token !== renderToken) return;
+    viewerStatus.textContent = `กำลังดึงหน้า ${number} จาก ${pdfDoc.numPages}`;
+    const page = await pdfDoc.getPage(number);
+    const viewport = page.getViewport({ scale });
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.floor(viewport.width * ratio);
+    canvas.height = Math.floor(viewport.height * ratio);
+    canvas.style.width = `${viewport.width}px`;
+    canvas.style.height = `${viewport.height}px`;
+    const context = canvas.getContext("2d");
+    context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    viewerStage.appendChild(canvas);
+    await page.render({ canvasContext: context, viewport }).promise;
+  }
   if (token !== renderToken) return;
-  viewerStage.innerHTML = "";
-  viewerStage.appendChild(canvas);
-  viewerPage.textContent = `หน้า ${pageNum} / ${pdfDoc.numPages}`;
   viewerStatus.textContent = "";
+  viewerStage.scrollTop = place * viewerStage.scrollHeight;
 }
 
 async function openPdf(url, title) {
+  scaleMode = 1;
+  document.querySelectorAll("#scales button").forEach((item) => item.classList.toggle("on", item.dataset.scale === "1"));
   document.getElementById("viewerTitle").textContent = title;
   viewer.hidden = false;
   document.body.classList.add("viewer-open");
   viewerStage.innerHTML = "";
   viewerStatus.textContent = "กำลังเปิดเอกสาร…";
   viewerPage.textContent = "–";
-  pageNum = 1;
   try {
     pdfDoc = await pdfjsLib.getDocument({ url }).promise;
     await renderPdfPage();
@@ -177,17 +269,7 @@ document.getElementById("scales").addEventListener("click", (event) => {
   if (!button) return;
   scaleMode = button.dataset.scale === "fit" ? "fit" : Number(button.dataset.scale);
   document.querySelectorAll("#scales button").forEach((item) => item.classList.toggle("on", item === button));
-  renderPdfPage();
+  renderPdfPage(true);
 });
 
-document.getElementById("pagePrev").addEventListener("click", () => {
-  if (!pdfDoc || pageNum <= 1) return;
-  pageNum -= 1;
-  renderPdfPage();
-});
-document.getElementById("pageNext").addEventListener("click", () => {
-  if (!pdfDoc || pageNum >= pdfDoc.numPages) return;
-  pageNum += 1;
-  renderPdfPage();
-});
 document.getElementById("viewerClose").addEventListener("click", closeViewer);
