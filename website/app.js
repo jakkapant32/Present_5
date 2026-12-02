@@ -196,22 +196,30 @@ const viewerStage = document.getElementById("viewerStage");
 const viewerStatus = document.getElementById("viewerStatus");
 const viewerPage = document.getElementById("viewerPage");
 let pdfDoc = null;
+let loadingTask = null;
 let scaleMode = 1;
 let renderToken = 0;
+let viewerJob = 0;
 
 function closeViewer() {
+  viewerJob += 1;
+  renderToken += 1;
+  if (loadingTask) {
+    loadingTask.destroy();
+    loadingTask = null;
+  }
   viewer.hidden = true;
   document.body.classList.remove("viewer-open");
   pdfDoc = null;
-  renderToken += 1;
   viewerStage.innerHTML = "";
+  viewerStatus.textContent = "";
 }
 
 function readAnchor() {
   const stageTop = viewerStage.getBoundingClientRect().top;
-  const canvases = [...viewerStage.querySelectorAll("canvas")];
-  for (let index = 0; index < canvases.length; index += 1) {
-    const rect = canvases[index].getBoundingClientRect();
+  const items = [...viewerStage.children];
+  for (let index = 0; index < items.length; index += 1) {
+    const rect = items[index].getBoundingClientRect();
     if (rect.bottom > stageTop + 12) {
       return { page: index, ratio: rect.height ? (stageTop - rect.top) / rect.height : 0 };
     }
@@ -220,17 +228,32 @@ function readAnchor() {
 }
 
 function applyAnchor(anchor) {
-  const canvas = viewerStage.querySelectorAll("canvas")[anchor.page];
-  if (!canvas) return;
+  const item = viewerStage.children[anchor.page];
+  if (!item) return;
   const stageTop = viewerStage.getBoundingClientRect().top;
-  const rect = canvas.getBoundingClientRect();
+  const rect = item.getBoundingClientRect();
   viewerStage.scrollTop += rect.top - stageTop + anchor.ratio * rect.height;
+}
+
+async function paintPage(number, scale, ratio, slot) {
+  const page = await pdfDoc.getPage(number);
+  const viewport = page.getViewport({ scale });
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.floor(viewport.width * ratio);
+  canvas.height = Math.floor(viewport.height * ratio);
+  canvas.style.width = `${viewport.width}px`;
+  canvas.style.height = `${viewport.height}px`;
+  const context = canvas.getContext("2d");
+  context.setTransform(ratio, 0, 0, ratio, 0, 0);
+  slot.replaceChildren(canvas);
+  slot.style.height = "";
+  await page.render({ canvasContext: context, viewport }).promise;
 }
 
 async function renderPdfPage(keepPlace) {
   if (!pdfDoc) return;
   const token = ++renderToken;
-  const anchor = keepPlace ? readAnchor() : null;
+  const anchor = keepPlace ? readAnchor() : { page: 0, ratio: 0 };
   const sample = await pdfDoc.getPage(1);
   if (token !== renderToken) return;
   let scale = scaleMode;
@@ -238,36 +261,39 @@ async function renderPdfPage(keepPlace) {
     const base = sample.getViewport({ scale: 1 });
     scale = Math.max(0.5, (viewerStage.clientWidth - 48) / base.width);
   }
-  const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
-  const fresh = document.createDocumentFragment();
+  const ratio = pdfDoc.numPages > 12 ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
+  const probe = sample.getViewport({ scale });
+  const start = Math.min(Math.max(anchor.page, 0), pdfDoc.numPages - 1);
+  viewerStage.innerHTML = "";
+  const slots = [];
+  for (let index = 0; index < pdfDoc.numPages; index += 1) {
+    const slot = document.createElement("div");
+    slot.className = "page-slot";
+    slot.style.width = `${probe.width}px`;
+    slot.style.height = `${probe.height}px`;
+    viewerStage.appendChild(slot);
+    slots.push(slot);
+  }
+  viewerPage.textContent = `ทั้งหมด ${pdfDoc.numPages} หน้า`;
+  viewerStatus.textContent = `กำลังดึงหน้า ${start + 1} จาก ${pdfDoc.numPages}`;
+  await paintPage(start + 1, scale, ratio, slots[start]);
+  if (token !== renderToken) return;
+  applyAnchor({ page: start, ratio: anchor.ratio || 0 });
   for (let number = 1; number <= pdfDoc.numPages; number += 1) {
+    if (number === start + 1) continue;
     if (token !== renderToken) return;
     viewerStatus.textContent = `กำลังดึงหน้า ${number} จาก ${pdfDoc.numPages}`;
-    const page = await pdfDoc.getPage(number);
-    const viewport = page.getViewport({ scale });
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.floor(viewport.width * ratio);
-    canvas.height = Math.floor(viewport.height * ratio);
-    canvas.style.width = `${viewport.width}px`;
-    canvas.style.height = `${viewport.height}px`;
-    const context = canvas.getContext("2d");
-    context.setTransform(ratio, 0, 0, ratio, 0, 0);
-    fresh.appendChild(canvas);
-    await page.render({ canvasContext: context, viewport }).promise;
+    await paintPage(number, scale, ratio, slots[number - 1]);
   }
   if (token !== renderToken) return;
-  viewerStage.replaceChildren(fresh);
-  viewerPage.textContent = `ทั้งหมด ${pdfDoc.numPages} หน้า`;
   viewerStatus.textContent = "";
-  if (!anchor) {
-    viewerStage.scrollTop = 0;
-    return;
-  }
-  applyAnchor(anchor);
-  requestAnimationFrame(() => applyAnchor(anchor));
+  applyAnchor({ page: start, ratio: anchor.ratio || 0 });
 }
 
 async function openPdf(url, title) {
+  const job = ++viewerJob;
+  renderToken += 1;
+  if (loadingTask) loadingTask.destroy();
   scaleMode = 1;
   document.querySelectorAll("#scales button").forEach((item) => item.classList.toggle("on", item.dataset.scale === "1"));
   document.getElementById("viewerTitle").textContent = title;
@@ -276,10 +302,13 @@ async function openPdf(url, title) {
   viewerStage.innerHTML = "";
   viewerStatus.textContent = "กำลังเปิดเอกสาร…";
   viewerPage.textContent = "–";
+  loadingTask = pdfjsLib.getDocument({ url });
   try {
-    pdfDoc = await pdfjsLib.getDocument({ url }).promise;
+    pdfDoc = await loadingTask.promise;
+    if (job !== viewerJob) return;
     await renderPdfPage();
   } catch (error) {
+    if (job !== viewerJob || viewer.hidden) return;
     viewerStatus.textContent = "เปิดเอกสารในตัวดูไม่ได้ กำลังเปิดไฟล์ต้นฉบับแทน";
     window.open(url, "_blank");
   }
