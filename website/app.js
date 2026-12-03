@@ -15,10 +15,10 @@ function renderScores(id) {
       <span class="source">${type.file} · รวม 100 คะแนน</span>
     </div>
     <div class="bars">
-      ${type.groups.map((group) => `
+      ${type.groups.map((group, index) => `
         <div class="bar-row">
           <span>${group.name}</span>
-          <div class="track"><i style="width:${(group.pts / max) * 100}%"></i></div>
+          <div class="track"><i style="width:${(group.pts / max) * 100}%;animation-delay:${index * 70}ms"></i></div>
           <b>${group.pts}</b>
         </div>`).join("")}
     </div>
@@ -31,7 +31,10 @@ SCORE_TYPES.forEach((type) => {
   button.type = "button";
   button.dataset.id = type.id;
   button.textContent = `${type.id} ${type.short}`;
-  button.addEventListener("click", () => renderScores(type.id));
+  button.addEventListener("click", () => {
+    renderScores(type.id);
+    playBars(document.getElementById("scorePanel"));
+  });
   tabs.appendChild(button);
 });
 renderScores(1);
@@ -63,10 +66,10 @@ const COLORS = ["#12315c", "#1d4e89", "#2a6fbb", "#4c8ed6", "#0f766e", "#14b8a6"
 
 function rankChart(target, rows) {
   const max = Math.max(...rows.map((row) => row[1]), 1);
-  const bars = rows.map(([label, value]) => `
+  const bars = rows.map(([label, value], index) => `
     <div class="rank">
       <span>${label}</span>
-      <div class="rank-track"><i style="width:${(value / max) * 100}%"></i></div>
+      <div class="rank-track"><i style="width:${(value / max) * 100}%;animation-delay:${index * 45}ms"></i></div>
       <b>${value}</b>
     </div>`).join("");
   document.getElementById(target).innerHTML = `<div class="ranks">${bars}</div>`;
@@ -82,7 +85,7 @@ function columnChart(target, rows) {
     const x = index * slot + slot * 0.22;
     const y = 250 - barHeight;
     return `<g>
-      <rect x="${x}" y="${y}" width="${slot * 0.56}" height="${barHeight}" rx="8" fill="${COLORS[index % COLORS.length]}"/>
+      <rect x="${x}" y="${y}" width="${slot * 0.56}" height="${barHeight}" rx="8" fill="${COLORS[index % COLORS.length]}" style="animation-delay:${index * 70}ms"/>
       <text x="${x + slot * 0.28}" y="${y - 8}" text-anchor="middle" class="cv">${value}</text>
       <text x="${x + slot * 0.28}" y="286" text-anchor="middle" class="cl">${label}</text>
     </g>`;
@@ -113,6 +116,13 @@ function donutChart(target, rows) {
     </div>`;
 }
 
+function playBars(root) {
+  (root || document).querySelectorAll(".chart, .bars").forEach((el) => {
+    el.classList.remove("grow");
+    void el.offsetWidth;
+    el.classList.add("grow");
+  });
+}
 rankChart("collegeChart", COLLEGES.map(([name, count]) => [name.replace("วิทยาลัย", "").trim(), Number(count)]).sort((a, b) => b[1] - a[1]));
 donutChart("typeChart", TYPES);
 columnChart("registerChart", TYPES.map(([name], index) => [`ประเภท ${index + 1}`, TYPES[index][1]]));
@@ -132,11 +142,12 @@ function showPage(id, immediate) {
     link.classList.toggle("active", on);
     if (on) menuBtn.textContent = link.textContent;
   });
-  const title = slide.querySelector("h1, h2");
-  label.textContent = `${index + 1} / ${slides.length} · ${title ? title.textContent.replace(/\s+/g, " ") : ""}`;
+  const short = slide.id === "cover" ? "หน้าแรก" : (slide.querySelector("h2")?.textContent || "");
+  label.textContent = `${index + 1} / ${slides.length} · ${short}`;
   if (location.hash !== `#${id}`) history.replaceState(null, "", `#${id}`);
   window.scrollTo(0, 0);
   if (!immediate) document.body.classList.add("moving");
+  playBars(slide);
 }
 
 function showSlide(next) {
@@ -144,11 +155,29 @@ function showSlide(next) {
 }
 
 function setPresenting(on) {
+  if (on === presenting) return;
   presenting = on;
   document.body.classList.toggle("presenting", on);
   bar.hidden = !on;
+  fullBtn.hidden = !on;
   showPage(slides[index].id);
 }
+
+const fullBtn = document.getElementById("fullBtn");
+function paintFullBtn() {
+  const on = !!document.fullscreenElement;
+  fullBtn.classList.toggle("on", on);
+  fullBtn.title = on ? "ออกจากเต็มจอ" : "เต็มจอ";
+  fullBtn.setAttribute("aria-label", fullBtn.title);
+  fullBtn.innerHTML = on
+    ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v5H9M20 9v5h-5M4 15v-5h5M20 15v-5h-5"/></svg>'
+    : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg>';
+}
+fullBtn.addEventListener("click", () => {
+  if (document.fullscreenElement) document.exitFullscreen?.();
+  else document.documentElement.requestFullscreen?.().catch(() => {});
+});
+document.addEventListener("fullscreenchange", paintFullBtn);
 
 document.getElementById("presentBtn").addEventListener("click", () => setPresenting(true));
 document.getElementById("exitBtn").addEventListener("click", () => setPresenting(false));
@@ -165,7 +194,10 @@ document.addEventListener("keydown", (event) => {
   if (!presenting) return;
   if (event.key === "ArrowRight" || event.key === "PageDown") showSlide(index + 1);
   if (event.key === "ArrowLeft" || event.key === "PageUp") showSlide(index - 1);
-  if (event.key === "Escape") setPresenting(false);
+  if (event.key === "Escape") {
+    if (document.fullscreenElement) return;
+    setPresenting(false);
+  }
 });
 
 const menuBtn = document.getElementById("menuBtn");

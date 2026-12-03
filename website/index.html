@@ -4,10 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>นำเสนอกรรมการ · สิ่งประดิษฐ์คนรุ่นใหม่ ระดับ อศจ.ขอนแก่น 2569</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=23">
+<link rel="stylesheet" href="styles.css?v=43">
 </head>
 <body>
 <header class="top">
@@ -36,6 +37,9 @@
     <button id="presentBtn" type="button">เริ่มนำเสนอ</button>
   </div>
 </header>
+<button id="fullBtn" type="button" class="icon-btn" aria-label="เต็มจอ" title="เต็มจอ" hidden>
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg>
+</button>
 
 <main>
   <section class="slide cover" id="cover">
@@ -47,9 +51,14 @@
         <span class="year">2569</span>
       </div>
       <div class="logos">
-        <svg class="infinity" viewBox="0 0 400 180" aria-hidden="true">
-          <path class="go" pathLength="100" d="M200 90C200 40 160 18 120 18C50 18 20 50 20 90C20 130 50 162 120 162C160 162 200 140 200 90C200 40 240 18 280 18C350 18 380 50 380 90C380 130 350 162 280 162C240 162 200 140 200 90"/>
-          <path class="back" pathLength="100" d="M200 90C200 40 160 18 120 18C50 18 20 50 20 90C20 130 50 162 120 162C160 162 200 140 200 90C200 40 240 18 280 18C350 18 380 50 380 90C380 130 350 162 280 162C240 162 200 140 200 90"/>
+        <svg class="infinity" viewBox="0 0 438 210" preserveAspectRatio="none" aria-hidden="true">
+          <path class="track" d="M203.3 65.3A106 106 0 1 0 203.3 144.7L234.7 65.3A106 106 0 1 1 234.7 144.7L203.3 65.3"/>
+          <path class="comet go tail" pathLength="100" d="M203.3 65.3A106 106 0 1 0 203.3 144.7L234.7 65.3A106 106 0 1 1 234.7 144.7L203.3 65.3"/>
+          <path class="comet go body" pathLength="100" d="M203.3 65.3A106 106 0 1 0 203.3 144.7L234.7 65.3A106 106 0 1 1 234.7 144.7L203.3 65.3"/>
+          <path class="comet go head" pathLength="100" d="M203.3 65.3A106 106 0 1 0 203.3 144.7L234.7 65.3A106 106 0 1 1 234.7 144.7L203.3 65.3"/>
+          <path class="comet back tail" pathLength="100" d="M203.3 65.3A106 106 0 1 0 203.3 144.7L234.7 65.3A106 106 0 1 1 234.7 144.7L203.3 65.3"/>
+          <path class="comet back body" pathLength="100" d="M203.3 65.3A106 106 0 1 0 203.3 144.7L234.7 65.3A106 106 0 1 1 234.7 144.7L203.3 65.3"/>
+          <path class="comet back head" pathLength="100" d="M203.3 65.3A106 106 0 1 0 203.3 144.7L234.7 65.3A106 106 0 1 1 234.7 144.7L203.3 65.3"/>
         </svg>
         <img src="assets/ovec.jpg" alt="">
         <img src="assets/invention.jpg" alt="">
@@ -64,7 +73,7 @@
       </div>
       <div class="stats">
         <article><b>12</b><span>วิทยาลัย</span></article>
-        <article><b>82</b><span>คน คณะกรรมการตัดสิน</span></article>
+        <article><b>82</b><span>รายชื่อ คณะกรรมการตัดสิน</span></article>
         <article><b>7</b><span>ประเภท</span></article>
         <article><b>110</b><span>ผลงาน</span></article>
       </div>
@@ -125,6 +134,7 @@
       </div>
     </header>
     <div class="actions">
+      <button type="button" class="btn pdf" data-pdf="pdf/report.pdf" data-title="สรุปรายงานการอัปโหลดเอกสาร">เปิดสรุปรายงาน</button>
       <a class="btn link" href="https://docs.google.com/spreadsheets/d/1p2zf9wry8C9yUeqide7fwWEeT7nRrustZaL80LeI4uA/edit?usp=sharing" target="_blank" rel="noopener">เปิดชีตทั้งหมด</a>
       <a class="btn file" href="pdf/report.xlsx">เปิดไฟล์ Excel</a>
     </div>
@@ -136,10 +146,10 @@
     <div class="split">
       <div class="chart" id="typeChart"></div>
       <div class="panel alert">
-        <h3>ตัวอย่างที่ยังไม่ครบ</h3>
-        <p class="miss-name">เครื่องให้อาหารสัตว์ออนไลน์</p>
-        <p>รหัส 86931 · วิทยาลัยเทคนิคขอนแก่น · ประเภทที่ 1</p>
-        <p>มี ว-สอศ-2 แล้ว ยังไม่มี ว-สอศ-3 และภาคผนวก</p>
+        <h3>เอกสารที่ยังขาด</h3>
+        <p class="miss-name">มีผลงาน 1 ชิ้นที่ยังส่งไม่ครบ</p>
+        <p>มี ว-สอศ-2 แล้ว</p>
+        <p>ยังไม่มี ว-สอศ-3 และภาคผนวก</p>
       </div>
     </div>
   </section>
@@ -157,9 +167,58 @@
       <a class="btn link" href="https://thaiinvention.net/referee/" target="_blank" rel="noopener">เข้าสู่ระบบตรวจเอกสาร</a>
     </div>
     <div class="steps">
-      <article><b>1</b><p>รับ QR ของประเภทที่ได้รับมอบหมาย</p></article>
-      <article><b>2</b><p>สแกนแล้วตรวจเอกสารของผลงานในประเภทนั้น</p></article>
-      <article><b>3</b><p>ใช้ได้วันที่ 3–4 ธันวาคม 2569 ที่โดมอเนกประสงค์</p></article>
+      <article>
+        <svg class="step-art" viewBox="0 0 280 170" aria-hidden="true">
+          <rect x="48" y="28" width="150" height="114" rx="16" fill="#fff" stroke="#0c2340" stroke-width="3"/>
+          <rect x="68" y="48" width="52" height="52" rx="4" fill="#e7f0fa"/>
+          <rect x="76" y="56" width="14" height="14" fill="#0c2340"/>
+          <rect x="98" y="56" width="14" height="14" fill="#0c2340"/>
+          <rect x="76" y="78" width="14" height="14" fill="#0c2340"/>
+          <rect x="98" y="74" width="8" height="8" fill="#2a6fbb"/>
+          <rect x="132" y="56" width="48" height="8" rx="4" fill="#0c2340"/>
+          <rect x="132" y="74" width="36" height="8" rx="4" fill="#8eb4de"/>
+          <rect x="132" y="92" width="28" height="8" rx="4" fill="#8eb4de"/>
+          <rect x="68" y="112" width="92" height="14" rx="7" fill="#184a86"/>
+          <circle cx="214" cy="78" r="28" fill="#0c2340"/>
+          <path d="M202 78h24M214 66v24" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+        <b>1</b>
+        <p>รับ QR ของประเภทที่ได้รับมอบหมาย</p>
+      </article>
+      <article>
+        <svg class="step-art" viewBox="0 0 280 170" aria-hidden="true">
+          <rect x="40" y="24" width="128" height="126" rx="14" fill="#fff" stroke="#0c2340" stroke-width="3"/>
+          <rect x="58" y="44" width="92" height="8" rx="4" fill="#0c2340"/>
+          <rect x="58" y="64" width="16" height="16" rx="4" fill="#146c43"/>
+          <path d="M62 72l4 4 8-9" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+          <rect x="82" y="68" width="58" height="8" rx="4" fill="#8eb4de"/>
+          <rect x="58" y="90" width="16" height="16" rx="4" fill="#146c43"/>
+          <path d="M62 98l4 4 8-9" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+          <rect x="82" y="94" width="48" height="8" rx="4" fill="#8eb4de"/>
+          <rect x="58" y="116" width="16" height="16" rx="4" fill="#e7f0fa" stroke="#184a86" stroke-width="2"/>
+          <rect x="82" y="120" width="40" height="8" rx="4" fill="#d3e0ee"/>
+          <circle cx="196" cy="92" r="36" fill="none" stroke="#0c2340" stroke-width="8"/>
+          <path d="M220 118l24 24" stroke="#0c2340" stroke-width="8" stroke-linecap="round"/>
+        </svg>
+        <b>2</b>
+        <p>สแกนแล้วตรวจเอกสารของผลงานในประเภทนั้น</p>
+      </article>
+      <article>
+        <svg class="step-art" viewBox="0 0 280 170" aria-hidden="true">
+          <rect x="46" y="28" width="188" height="118" rx="16" fill="#fff" stroke="#0c2340" stroke-width="3"/>
+          <rect x="46" y="28" width="188" height="32" rx="16" fill="#0c2340"/>
+          <rect x="46" y="48" width="188" height="12" fill="#0c2340"/>
+          <rect x="70" y="78" width="36" height="28" rx="6" fill="#e7f0fa"/>
+          <rect x="122" y="78" width="36" height="28" rx="6" fill="#184a86"/>
+          <rect x="174" y="78" width="36" height="28" rx="6" fill="#184a86"/>
+          <text x="88" y="98" text-anchor="middle" fill="#0c2340" font-size="16" font-family="IBM Plex Sans, sans-serif" font-weight="600">2</text>
+          <text x="140" y="98" text-anchor="middle" fill="#fff" font-size="16" font-family="IBM Plex Sans, sans-serif" font-weight="600">3</text>
+          <text x="192" y="98" text-anchor="middle" fill="#fff" font-size="16" font-family="IBM Plex Sans, sans-serif" font-weight="600">4</text>
+          <rect x="70" y="118" width="140" height="10" rx="5" fill="#8eb4de"/>
+        </svg>
+        <b>3</b>
+        <p>ใช้ได้วันที่ 3–4 ธันวาคม 2569 ที่โดมอเนกประสงค์</p>
+      </article>
     </div>
   </section>
 
@@ -199,9 +258,56 @@
       <a class="btn link" href="https://ivt.prasat.ac.th/" target="_blank" rel="noopener">เซิร์ฟเวอร์สำรอง</a>
     </div>
     <div class="steps">
-      <article><b>1</b><p>สแกน QR ส่วนตัว</p></article>
-      <article><b>2</b><p>ตรวจชื่อ แล้วกดยืนยันว่าเป็นกรรมการท่านนั้น</p></article>
-      <article><b>3</b><p>ลงคะแนนให้ครบ แล้วกดยืนยัน</p></article>
+      <article>
+        <svg class="step-art" viewBox="0 0 280 170" aria-hidden="true">
+          <rect x="86" y="16" width="108" height="138" rx="16" fill="#e7f0fa" stroke="#0c2340" stroke-width="3"/>
+          <rect x="100" y="34" width="80" height="80" rx="6" fill="#fff"/>
+          <rect x="108" y="42" width="22" height="22" fill="#0c2340"/>
+          <rect x="150" y="42" width="22" height="22" fill="#0c2340"/>
+          <rect x="108" y="84" width="22" height="22" fill="#0c2340"/>
+          <rect x="112" y="46" width="14" height="14" fill="#fff"/>
+          <rect x="154" y="46" width="14" height="14" fill="#fff"/>
+          <rect x="112" y="88" width="14" height="14" fill="#fff"/>
+          <rect x="116" y="50" width="6" height="6" fill="#0c2340"/>
+          <rect x="158" y="50" width="6" height="6" fill="#0c2340"/>
+          <rect x="116" y="92" width="6" height="6" fill="#0c2340"/>
+          <rect x="138" y="50" width="8" height="8" fill="#2a6fbb"/>
+          <rect x="138" y="66" width="8" height="8" fill="#184a86"/>
+          <rect x="154" y="74" width="14" height="8" fill="#2a6fbb"/>
+          <rect x="138" y="90" width="8" height="8" fill="#0c2340"/>
+          <rect x="98" y="124" width="84" height="4" rx="2" fill="#2a6fbb"/>
+          <rect x="118" y="136" width="44" height="8" rx="4" fill="#184a86"/>
+        </svg>
+        <b>1</b>
+        <p>สแกน QR ส่วนตัว</p>
+      </article>
+      <article>
+        <svg class="step-art" viewBox="0 0 280 170" aria-hidden="true">
+          <rect x="36" y="32" width="208" height="112" rx="16" fill="#fff" stroke="#0c2340" stroke-width="3"/>
+          <circle cx="92" cy="88" r="26" fill="#e7f0fa" stroke="#184a86" stroke-width="3"/>
+          <circle cx="92" cy="80" r="8" fill="#184a86"/>
+          <path d="M74 104c5-12 31-12 36 0" fill="#184a86"/>
+          <rect x="132" y="58" width="88" height="10" rx="5" fill="#0c2340"/>
+          <rect x="132" y="80" width="68" height="10" rx="5" fill="#8eb4de"/>
+          <rect x="132" y="102" width="48" height="10" rx="5" fill="#8eb4de"/>
+          <circle cx="220" cy="40" r="18" fill="#146c43"/>
+          <path d="M211 40l6 6 12-13" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <b>2</b>
+        <p>ตรวจชื่อ แล้วกดยืนยันว่าเป็นกรรมการท่านนั้น</p>
+      </article>
+      <article>
+        <svg class="step-art" viewBox="0 0 280 170" aria-hidden="true">
+          <rect x="28" y="24" width="224" height="126" rx="16" fill="#fff" stroke="#0c2340" stroke-width="3"/>
+          <rect x="48" y="48" width="150" height="14" rx="7" fill="#12315c"/>
+          <rect x="48" y="72" width="112" height="14" rx="7" fill="#184a86"/>
+          <rect x="48" y="96" width="168" height="14" rx="7" fill="#2a6fbb"/>
+          <rect x="48" y="120" width="72" height="16" rx="8" fill="#0c2340"/>
+          <path d="M62 128l5 5 10-11" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <b>3</b>
+        <p>ลงคะแนนให้ครบ แล้วกดยืนยัน</p>
+      </article>
     </div>
   </section>
 
@@ -221,12 +327,57 @@
     </div>
     <div class="role-grid">
       <article>
+        <svg class="step-art" viewBox="0 0 280 150" aria-hidden="true">
+          <circle cx="70" cy="62" r="28" fill="#e7f0fa" stroke="#184a86" stroke-width="3"/>
+          <circle cx="70" cy="54" r="9" fill="#184a86"/>
+          <path d="M50 82c6-14 34-14 40 0" fill="#184a86"/>
+          <rect x="118" y="36" width="128" height="16" rx="8" fill="#12315c"/>
+          <rect x="118" y="64" width="96" height="16" rx="8" fill="#d3e0ee"/>
+          <rect x="118" y="92" width="72" height="16" rx="8" fill="#d3e0ee"/>
+          <rect x="214" y="86" width="32" height="26" rx="6" fill="#0c2340"/>
+          <path d="M222 86v-8a8 8 0 0 1 16 0v8" fill="none" stroke="#0c2340" stroke-width="3"/>
+          <circle cx="230" cy="98" r="3" fill="#fff"/>
+        </svg>
         <h3>กรรมการ</h3>
         <p>ให้คะแนนได้ประเภทเดียว ระบบบล็อกผลงานของสถานศึกษาตนเอง แก้ได้จนกว่าจะกดยืนยัน</p>
+        <div class="card-links">
+          <button type="button" class="btn pdf" data-pdf="pdf/training.pdf" data-title="สไลด์อบรมกรรมการและประธาน">เปิดสไลด์</button>
+          <a class="btn link" href="https://drive.google.com/file/d/1wiOKe9Q-ZLe7K9lrXOmx2Tt3tELkRwj6/view?usp=sharing" target="_blank" rel="noopener" title="คลิปคู่มือกรรมการ">คลิปคู่มือ</a>
+        </div>
       </article>
       <article>
+        <svg class="step-art" viewBox="0 0 280 150" aria-hidden="true">
+          <circle cx="58" cy="58" r="16" fill="#e7f0fa" stroke="#184a86" stroke-width="3"/>
+          <circle cx="108" cy="58" r="16" fill="#e7f0fa" stroke="#184a86" stroke-width="3"/>
+          <circle cx="158" cy="58" r="16" fill="#e7f0fa" stroke="#184a86" stroke-width="3"/>
+          <path d="M50 86l6 6 12-14M100 86l6 6 12-14M150 86l6 6 12-14" fill="none" stroke="#146c43" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="220" cy="72" r="36" fill="none" stroke="#0c2340" stroke-width="4"/>
+          <circle cx="220" cy="72" r="26" fill="none" stroke="#184a86" stroke-width="2"/>
+          <path d="M206 72l8 8 16-18" fill="none" stroke="#0c2340" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
         <h3>ประธาน</h3>
         <p>ไม่ลงคะแนน อนุมัติคำขอแก้ไข แล้วรับรองผลเมื่อกรรมการยืนยันครบทุกคน</p>
+        <div class="card-links">
+          <button type="button" class="btn pdf" data-pdf="pdf/training.pdf" data-title="สไลด์อบรมกรรมการและประธาน">เปิดสไลด์</button>
+          <a class="btn link" href="https://drive.google.com/file/d/1L0jPzZfOF-2-jWuZaCDV2FIc67F6BrhU/view?usp=sharing" target="_blank" rel="noopener" title="คลิปคู่มือประธานกรรมการ">คลิปคู่มือ</a>
+        </div>
+      </article>
+      <article>
+        <svg class="step-art" viewBox="0 0 280 150" aria-hidden="true">
+          <rect x="70" y="18" width="140" height="100" rx="12" fill="#fff" stroke="#0c2340" stroke-width="3"/>
+          <rect x="86" y="34" width="108" height="8" rx="4" fill="#0c2340"/>
+          <rect x="86" y="52" width="84" height="8" rx="4" fill="#8eb4de"/>
+          <rect x="86" y="70" width="96" height="8" rx="4" fill="#184a86"/>
+          <rect x="86" y="88" width="60" height="8" rx="4" fill="#2a6fbb"/>
+          <polygon points="196,96 214,78 214,114" fill="#0c2340"/>
+        </svg>
+        <h3>สไลด์อบรม</h3>
+        <p>เอกสารอบรมกรรมการและประธานกรรมการ</p>
+        <div class="card-links">
+          <button type="button" class="btn pdf" data-pdf="pdf/training.pdf" data-title="สไลด์อบรมกรรมการและประธาน">เปิดสไลด์</button>
+          <a class="btn link" href="https://drive.google.com/file/d/1wiOKe9Q-ZLe7K9lrXOmx2Tt3tELkRwj6/view?usp=sharing" target="_blank" rel="noopener" title="คลิปคู่มือกรรมการ">คลิปคู่มือ</a>
+          <a class="btn link" href="https://drive.google.com/file/d/1L0jPzZfOF-2-jWuZaCDV2FIc67F6BrhU/view?usp=sharing" target="_blank" rel="noopener" title="คลิปคู่มือประธานกรรมการ">คลิปคู่มือ</a>
+        </div>
       </article>
     </div>
   </section>
@@ -259,6 +410,6 @@
 
 <script src="assets/pdfjs/pdf.min.js"></script>
 <script src="scores.js"></script>
-<script src="app.js"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>
